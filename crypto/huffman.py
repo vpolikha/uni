@@ -1,6 +1,7 @@
 from typing import Dict, Tuple, List
 import heapq
 
+
 class Huffman:
     def __index(self, text: str) -> Dict[str, int]:
         res: Dict[str, int] = {}
@@ -45,21 +46,27 @@ class Huffman:
         return rows
 
     def __normalise(self, rows: List[str]) -> List[str]:
+        # print("rows:", rows)
         if rows == []:
             return []
-        qrows: List[List[str]] = [["0"]]
+        qrows: List[List[str]] = [["?"]]
         nrows: List[str] = ["0"]
         for i in range(0, len(rows) - 1):
             next_row = ["?" for _ in range(0, pow(2, i + 1))]
-            for j in range(0, len(rows[i])):
-                if rows[i][j] == "1":
+            k = 0
+            for j in range(0, len(qrows[i])):
+                if qrows[i][j] == "0" or rows[i][k] == "1":
                     next_row[j * 2] = "0"
                     next_row[j * 2 + 1] = "0"
+                if qrows[i][j] == "?":
+                    k += 1
             qrows.append(next_row)
         for i in range(1, len(qrows)):
+            # print("-----")
             nrow = ""
             j = 0
-            # print("cur_qrow:", qrows[i])
+            # print("cur_qrow:", "".join(qrows[i]))
+            # print("cur_row:", rows[i])
             for e in qrows[i]:
                 if e == "?":
                     nrow += rows[i][j]
@@ -86,7 +93,7 @@ class Huffman:
             else:
                 res[chars[i]] = codes[i]
         return res
-    
+
     def encode(self, text: str) -> List[str]:
         res_tree = ""
         res_code = ""
@@ -126,7 +133,7 @@ class Huffman:
             res_code += dictionary[c]
         for c in chars:
             # print(c, " = ", str(bin(ord(c)))[2:])
-            res_tree += str(bin(ord(c)))[2:]
+            res_tree += format(ord(c), "07b")
             # res_tree += c
         return [res_tree, res_code]
 
@@ -139,7 +146,7 @@ class Huffman:
         # print(tree[tree_len:])
         for j in range(tree_len, len(tree), incr):
             # print(tree[j:j+incr])
-            char = chr(int(tree[j:j+incr], 2))
+            char = chr(int(tree[j:j + incr], 2))
             res.append(char)
         return res
 
@@ -169,10 +176,15 @@ class Huffman:
         res = self.__use_dict(bits, dictionary)
         return res
 
+
 str1 = "abcbacca"
 str2 = "aabbddeeffjjccc"
+str3 = "Polytechnic University of Armenia"
+used = str3
 huff = Huffman()
-eres = huff.encode(str2)
+eres = huff.encode(used)
 print(eres)
 dres = huff.decode(eres[0], eres[1])
 print(dres)
+if dres == used:
+    print("SUCCESS")
