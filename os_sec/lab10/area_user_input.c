@@ -34,7 +34,7 @@ int main(void) {
 	local_a = a + my_rank * local_n * h;
 	local_b = local_a + local_n * h;
 	local_int = trap(local_a, local_b, local_n, h);
-
+	/*
 	if (my_rank != 0) {
 		MPI_Send(&local_int, 1, MPI_DOUBLE, 0, 0, MPI_COMM_WORLD);
 	} else {
@@ -44,6 +44,8 @@ int main(void) {
 			total_int += local_int;
 		}
 	}
+	*/
+	MPI_Reduce(&local_int, &total_int, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
 
 	if (my_rank == 0) {
 		printf("With n = %d trapezoids, our estimate\n", n);
@@ -73,7 +75,7 @@ double trap(
 	return estimate;
 }
 
-void get_input(
+void get_input_old(
 	int my_rank,
 	int comm_sz,
 	double* a_p,
@@ -96,3 +98,18 @@ void get_input(
 		MPI_Recv(n_p, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 	}
 }
+
+
+void get_input(int my_rank, int comm_sz,
+               double* a_p, double* b_p, int* n_p) {
+    if (my_rank == 0) {
+        printf("Enter a, b, and n\n");
+        scanf("%lf %lf %d", a_p, b_p, n_p);
+    }
+
+    MPI_Bcast(a_p, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+    MPI_Bcast(b_p, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+    MPI_Bcast(n_p, 1, MPI_INT, 0, MPI_COMM_WORLD);
+}
+
+
